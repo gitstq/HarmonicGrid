@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="HarmonicGrid - Geometric Music Theory Interactive Browser DAW">
+  <meta name="theme-color" content="#6366f1">
+  <title>HarmonicGrid - Geometric Music Theory DAW</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ===== Toolbar ===== -->
+    <header class="toolbar">
+      <div class="toolbar-brand">Harmonic<span>Grid</span></div>
+      <div class="toolbar-divider"></div>
+
+      <button class="toolbar-btn" id="btn-export-midi" title="Export as MIDI file">
+        <span class="icon">&#9835;</span> Export MIDI
+      </button>
+      <button class="toolbar-btn" id="btn-export-wav" title="Export as WAV file">
+        <span class="icon">&#9834;</span> Export WAV
+      </button>
+
+      <div class="toolbar-divider"></div>
+
+      <button class="toolbar-btn" id="btn-clear" title="Clear all steps">
+        <span class="icon">&#10005;</span> Clear
+      </button>
+      <button class="toolbar-btn" id="btn-randomize" title="Randomize bass and melody">
+        <span class="icon">&#9883;</span> Randomize
+      </button>
+
+      <span id="export-status"></span>
+    </header>
+
+    <!-- ===== Left Sidebar - Tonnetz Grid ===== -->
+    <aside class="tonnetz-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Tonnetz Grid</div>
+          <div class="panel-subtitle">Click hexagons to build chords</div>
+        </div>
+      </div>
+
+      <canvas id="tonnetz-canvas"></canvas>
+
+      <div class="chord-info">
+        <div id="chord-display">Click notes to build chords</div>
+
+        <div class="transform-buttons">
+          <button class="transform-btn" id="btn-transform-p" title="Parallel (P)">P</button>
+          <button class="transform-btn" id="btn-transform-r" title="Relative (R)">R</button>
+          <button class="transform-btn" id="btn-transform-l" title="Leading-tone (L)">L</button>
+        </div>
+
+        <div class="chord-actions">
+          <button class="chord-action-btn" id="btn-play-chord">Play Chord</button>
+          <button class="chord-action-btn" id="btn-clear-selection">Clear</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== Center - Sequencer ===== -->
+    <main class="sequencer-panel">
+      <div class="sequencer-header">
+        <div class="sequencer-header-left">
+          <span class="panel-title">Sequencer</span>
+          <span class="panel-subtitle">16 Steps / 4 Tracks</span>
+        </div>
+        <div class="sequencer-header-right">
+          <button class="btn-sm" id="btn-clear" style="padding:4px 10px;">Clear All</button>
+        </div>
+      </div>
+      <div class="sequencer-scroll">
+        <div id="sequencer-grid"></div>
+      </div>
+    </main>
+
+    <!-- ===== Right Sidebar - Controls ===== -->
+    <aside class="controls-panel">
+
+      <!-- Key & Scale -->
+      <div class="control-section">
+        <div class="control-section-title">Key & Scale</div>
+        <div class="control-row">
+          <span class="control-label">Root</span>
+          <select class="control-select" id="root-select"></select>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Scale</span>
+          <select class="control-select" id="scale-select"></select>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Octave</span>
+          <select class="control-select" id="octave-select">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Progression -->
+      <div class="control-section">
+        <div class="control-section-title">Chord Progressions</div>
+        <div class="control-row">
+          <select class="control-select" id="progression-select" style="margin-left:0;"></select>
+        </div>
+      </div>
+
+      <!-- Synth Settings -->
+      <div class="control-section">
+        <div class="control-section-title">Synthesizer</div>
+        <div class="control-row">
+          <span class="control-label">Wave</span>
+          <select class="control-select" id="waveform-select"></select>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">Volume</span>
+          <input type="range" class="control-slider" id="master-volume" min="0" max="100" value="70">
+          <span class="control-value" id="volume-display">70%</span>
+        </div>
+      </div>
+
+      <!-- ADSR Envelope -->
+      <div class="control-section">
+        <div class="control-section-title">ADSR Envelope</div>
+        <div class="control-row">
+          <span class="control-label">Attack</span>
+          <input type="range" class="control-slider" id="attack-input" min="1" max="2000" value="20">
+          <span class="control-value" id="attack-display">0.02s</span>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Decay</span>
+          <input type="range" class="control-slider" id="decay-input" min="1" max="2000" value="100">
+          <span class="control-value" id="decay-display">0.10s</span>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Sustain</span>
+          <input type="range" class="control-slider" id="sustain-input" min="0" max="100" value="70">
+          <span class="control-value" id="sustain-display">0.70</span>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Release</span>
+          <input type="range" class="control-slider" id="release-input" min="10" max="5000" value="300">
+          <span class="control-value" id="release-display">0.30s</span>
+        </div>
+      </div>
+
+      <!-- Effects -->
+      <div class="control-section">
+        <div class="control-section-title">Effects</div>
+        <div class="control-row">
+          <span class="control-label">Reverb</span>
+          <input type="range" class="control-slider" id="reverb-input" min="0" max="100" value="20">
+          <span class="control-value" id="reverb-display">20%</span>
+        </div>
+        <div class="control-row">
+          <label class="control-checkbox">
+            <input type="checkbox" id="filter-toggle">
+            <span class="control-label">Filter</span>
+          </label>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Cutoff</span>
+          <input type="range" class="control-slider" id="filter-cutoff" min="100" max="20000" value="8000">
+          <span class="control-value" id="cutoff-display">8000</span>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Reso</span>
+          <input type="range" class="control-slider" id="filter-resonance" min="0" max="20" value="1" step="0.1">
+          <span class="control-value" id="reso-display">1.0</span>
+        </div>
+      </div>
+
+      <!-- Chord Suggestions -->
+      <div class="control-section">
+        <div class="control-section-title">Chord Suggestions</div>
+        <div id="chord-suggestions">
+          <div class="suggestion-hint">Select notes on the Tonnetz to get chord suggestions</div>
+        </div>
+      </div>
+
+      <!-- Pattern Management -->
+      <div class="control-section">
+        <div class="control-section-title">Patterns</div>
+        <div class="pattern-row">
+          <input type="text" class="pattern-input" id="pattern-name" placeholder="Pattern name...">
+          <button class="pattern-btn" id="btn-save-pattern">Save</button>
+        </div>
+        <select class="pattern-select" id="pattern-list">
+          <option value="">-- Saved Patterns --</option>
+        </select>
+        <div class="pattern-buttons">
+          <button class="pattern-btn" id="btn-load-pattern">Load</button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ===== Visualizer ===== -->
+    <div class="visualizer-panel">
+      <canvas id="visualizer-canvas"></canvas>
+    </div>
+
+    <!-- ===== Transport Bar ===== -->
+    <footer class="transport-bar">
+      <div class="transport-controls">
+        <button class="transport-btn" id="btn-play">
+          <span class="icon">&#9654;</span> Play
+        </button>
+        <button class="transport-btn" id="btn-stop">
+          <span class="icon">&#9632;</span> Stop
+        </button>
+        <button class="transport-btn transport-btn-record" id="btn-record">
+          <span class="icon">&#9679;</span> Rec
+        </button>
+      </div>
+
+      <div class="transport-info">
+        <div class="transport-info-item">
+          <span class="transport-info-label">BPM</span>
+          <input type="range" class="control-slider" id="bpm-input" min="40" max="240" value="120" style="width:100px;">
+          <span class="transport-info-value" id="bpm-display">120 BPM</span>
+        </div>
+        <div class="transport-info-item">
+          <span class="transport-info-label">Swing</span>
+          <input type="range" class="control-slider" id="swing-input" min="0" max="100" value="0" style="width:80px;">
+          <span class="transport-info-value" id="swing-display">0%</span>
+        </div>
+      </div>
+
+      <div class="transport-actions">
+        <span style="font-size:10px;color:var(--text-muted);margin-right:8px;">Space=Play Esc=Stop</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Scripts (order matters: utils first, then engines, then app) -->
+  <script src="js/utils.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/tonnetz.js"></script>
+  <script src="js/chord-engine.js"></script>
+  <script src="js/sequencer.js"></script>
+  <script src="js/midi-export.js"></script>
+  <script src="js/wav-export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
